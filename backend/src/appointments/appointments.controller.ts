@@ -29,6 +29,11 @@ export class AppointmentsController {
     );
   }
 
+  @Get('lookup')
+  lookup(@Query('q') q?: string, @Query('query') query?: string) {
+    return this.appointmentsService.lookupAppointments(q ?? query);
+  }
+
   @Post()
   create(@Body() body: Record<string, unknown>) {
     return this.appointmentsService.createBooking(body);

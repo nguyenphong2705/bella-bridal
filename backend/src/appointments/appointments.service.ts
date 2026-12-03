@@ -162,4 +162,62 @@ export class AppointmentsService {
       },
     };
   }
+
+  lookupAppointments(rawQuery?: string) {
+    const query = (rawQuery || '').trim();
+    if (!query || query.length < 4) {
+      throw new BadRequestException({
+        message: 'Vui lòng nhập mã đặt lịch (VD: BB-20261204-XXXX) hoặc số điện thoại (ít nhất 4 ký tự).',
+      });
+    }
+
+    const normalizedCode = query.toUpperCase();
+    const digitsOnly = query.replace(/\D/g, '');
+    const formattedPhone = digitsOnly.length >= 8 ? formatVnPhonePlus84(query) : '';
+
+    const selectSql = `
+      SELECT
+        a.id,
+        a.booking_code,
+        a.customer_name,
+        a.customer_phone,
+        a.customer_email,
+        a.appointment_date,
+        a.time_slot,
+        a.service_id,
+        a.dress_id,
+        a.notes,
+        a.status,
+        a.created_at,
+        s.name AS service_name,
+        d.name AS dress_name,
+        d.slug AS dress_slug
+      FROM appointments a
+      LEFT JOIN services s ON s.id = a.service_id
+      LEFT JOIN dresses d ON d.id = a.dress_id
+    `;
+
+    let rows: Record<string, unknown>[] = [];
+    if (normalizedCode.startsWith('BB-') || !digitsOnly || digitsOnly.length < 8) {
+      rows = this.db.db
+        .prepare(`${selectSql} WHERE UPPER(a.booking_code) = ? ORDER BY a.appointment_date DESC, a.time_slot DESC`)
+        .all(normalizedCode) as Record<string, unknown>[];
+    } else {
+      const phoneCandidates = Array.from(new Set([query, formattedPhone, digitsOnly].filter(Boolean)));
+      const placeholders = phoneCandidates.map(() => '?').join(', ');
+      rows = this.db.db
+        .prepare(
+          `${selectSql}
+           WHERE UPPER(a.booking_code) = ?
+              OR a.customer_phone IN (${placeholders})
+              OR REPLACE(REPLACE(a.customer_phone, ' ', ''), '+', '') LIKE ?
+           ORDER BY a.appointment_date DESC, a.time_slot DESC`
+        )
+        .all(normalizedCode, ...phoneCandidates, `%${digitsOnly.slice(-9)}`) as Record<string, unknown>[];
+    }
+
+    return {
+      data: rows,
+    };
+  }
 }

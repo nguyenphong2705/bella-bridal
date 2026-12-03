@@ -8,11 +8,12 @@ import { useSite } from '@/contexts/SiteContext';
 import { formatVnPhone, toTelHref } from '@/lib/format';
 
 const navLinks = [
-  { href: '/', label: 'Trang chủ' },
-  { href: '/dich-vu', label: 'Dịch vụ' },
-  { href: '/ve-chung-toi', label: 'Về chúng tôi' },
-  { href: '/tin-tuc', label: 'Tạp chí cưới' },
-  { href: '/lien-he', label: 'Liên hệ' },
+  { href: '/', label: 'Trang Chủ' },
+  { href: '/dich-vu', label: 'Dịch Vụ' },
+  { href: '/tra-cuu-lich', label: 'Tra Cứu Lịch' },
+  { href: '/ve-chung-toi', label: 'Về Chúng Tôi' },
+  { href: '/tin-tuc', label: 'Tạp Chí Cưới' },
+  { href: '/lien-he', label: 'Liên Hệ' },
 ];
 
 const bridalTiers = [
@@ -74,7 +75,7 @@ export default function Header() {
               pathname === '/' ? 'text-rose-gold-dark underline decoration-rose-gold/60 underline-offset-8' : 'text-charcoal/85'
             }`}
           >
-            Trang chủ
+            Trang Chủ
           </Link>
 
           {/* Danh mục "Váy Cưới" với menu xổ xuống khi rê chuột */}
@@ -173,7 +174,7 @@ export default function Header() {
         <div className="border-t border-blush-pink/60 bg-ivory px-4 py-4 lg:hidden">
           <nav className="flex flex-col gap-2">
             <Link href="/" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-sm font-medium text-charcoal hover:bg-soft-pink">
-              Trang chủ
+              Trang Chủ
             </Link>
             <div className="rounded-xl border border-blush-pink/60 bg-cream/60 p-2">
               <p className="px-2 py-1 text-xs font-semibold uppercase tracking-wider text-rose-gold-dark">Váy Cưới</p>
